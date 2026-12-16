@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const request = async <T,>(path: string, init: RequestInit = {}, token?: string): Promise<T> => {
+export const request = async <T,>(path: string, init: RequestInit = {}, token?: string): Promise<T> => {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     credentials: "include",
@@ -31,7 +31,7 @@ const request = async <T,>(path: string, init: RequestInit = {}, token?: string)
   return body as T;
 };
 
-const post = <T,>(path: string, data?: unknown, token?: string) =>
+export const post = <T,>(path: string, data?: unknown, token?: string) =>
   request<T>(path, { method: "POST", body: data === undefined ? undefined : JSON.stringify(data) }, token);
 
 type AuthResponse = { token: string; data: Player };
