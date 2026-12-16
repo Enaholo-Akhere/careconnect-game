@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Say It moved to its own site: links people already shared keep working.
+  async redirects() {
+    const sayIt = (process.env.NEXT_PUBLIC_SAYIT_URL || "https://careconnect-say-it.netlify.app").replace(/\/$/, "");
+    return [
+      { source: "/say-it", destination: `${sayIt}/`, permanent: true },
+      { source: "/say-it/:path*", destination: `${sayIt}/:path*`, permanent: true },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${BACKEND_ORIGIN}/api/v1/:path*` }];
   },
