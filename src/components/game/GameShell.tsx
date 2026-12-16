@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Particles } from "@/components/ui/particles";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { SparklesText } from "@/components/ui/sparkles-text";
-import { NumberTicker } from "@/components/ui/number-ticker";
+import { ScoreCount } from "@/components/game/ScoreCount";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { ROUND_SECONDS, tierFor, type RoundResult } from "@/lib/game/rules";
@@ -335,7 +335,7 @@ export function GameShell() {
               </SparklesText>
               <p className="mt-1 text-ink-soft">{tier.line}</p>
               <p className="mt-4 text-xs font-bold tracking-widest text-ink-soft uppercase">Your score</p>
-              <NumberTicker value={round.score} className="text-6xl font-black tracking-tight text-primary-700" />
+              <ScoreCount value={round.score} animate={!reducedMotion} className="text-6xl font-black tracking-tight text-primary-700" />
               {newBest && <p className="mt-1 text-sm font-extrabold text-secondary-600">New personal best! 🎉</p>}
               <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
                 <Stat label="Healthy" value={round.caught} />
