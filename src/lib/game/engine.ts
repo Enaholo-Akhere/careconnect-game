@@ -40,7 +40,10 @@ export function createEngine(
   } = {},
 ) {
   const ctx = canvas.getContext("2d", { alpha: false })!;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Phones are mostly 3x screens; drawing at less makes the food look soft.
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  // Sprites are drawn rotated, so give them extra pixels to sample from.
+  const SPRITE_SCALE = dpr * 1.5;
 
   // Layout, recomputed on resize.
   let W = 0;
@@ -81,11 +84,11 @@ export function createEngine(
     const key = `${emoji}|${itemSize}`;
     let c = sprites.get(key);
     if (c) return c;
-    const px = Math.ceil(itemSize * dpr);
+    const px = Math.ceil(itemSize * SPRITE_SCALE);
     c = document.createElement("canvas");
     c.width = c.height = px;
     const g = c.getContext("2d")!;
-    g.scale(dpr, dpr);
+    g.scale(px / itemSize, px / itemSize);
     // A soft halo says "good" or "bad" even to someone who doesn't know the food.
     const halo = g.createRadialGradient(itemSize / 2, itemSize / 2, itemSize * 0.15, itemSize / 2, itemSize / 2, itemSize / 2);
     halo.addColorStop(0, good ? "rgba(16,155,143,0.28)" : "rgba(239,68,68,0.30)");
@@ -107,6 +110,9 @@ export function createEngine(
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Resizing resets the context, so ask for the best image filtering again.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     const nextSize = Math.round(clamp(W * 0.15, 48, 72));
     if (nextSize !== itemSize) sprites.clear();
     itemSize = nextSize;
