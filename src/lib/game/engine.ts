@@ -89,12 +89,19 @@ export function createEngine(
     c.width = c.height = px;
     const g = c.getContext("2d")!;
     g.scale(px / itemSize, px / itemSize);
-    // A soft halo says "good" or "bad" even to someone who doesn't know the food.
-    const halo = g.createRadialGradient(itemSize / 2, itemSize / 2, itemSize * 0.15, itemSize / 2, itemSize / 2, itemSize / 2);
-    halo.addColorStop(0, good ? "rgba(16,155,143,0.28)" : "rgba(239,68,68,0.30)");
-    halo.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = halo;
-    g.fillRect(0, 0, itemSize, itemSize);
+    // A crisp tinted disc with a clean ring says "good" or "bad" even to someone
+    // who doesn't know the food. (A soft glow here read as a blurry fruit on phones.)
+    const r = itemSize / 2;
+    g.beginPath();
+    g.arc(r, r, r - 1.5, 0, Math.PI * 2);
+    g.fillStyle = good ? "rgba(16,155,143,0.14)" : "rgba(239,68,68,0.14)";
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = good ? "rgba(16,155,143,0.55)" : "rgba(239,68,68,0.6)";
+    g.stroke();
+    // Colour emoji take their opacity from fillStyle: draw them fully opaque,
+    // or they come out faded (with a gradient here, faded towards the edges).
+    g.fillStyle = "#000";
     g.font = `${Math.round(itemSize * 0.78)}px ${EMOJI_FONT}`;
     g.textAlign = "center";
     g.textBaseline = "middle";

@@ -32,6 +32,8 @@ const EMPTY_HUD: Hud = { score: 0, combo: 0, multiplier: 1, timeLeft: ROUND_SECO
 export function GameShell() {
   const reducedMotion = useReducedMotion() ?? false;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<Engine | null>(null);
 
   const [phase, setPhase] = useState<Phase>("intro");
@@ -105,6 +107,12 @@ export function GameShell() {
       setNewBest(recordDeviceBest(r.score));
       setDeviceBest(getDeviceBest());
       setPhase("over");
+      // On phones the page behind the full-screen game can drift while playing,
+      // leaving the results off screen. Bring them back into view.
+      requestAnimationFrame(() => {
+        sectionRef.current?.scrollIntoView({ block: "start" });
+        resultsRef.current?.focus({ preventScroll: true });
+      });
       const s = getSession();
       if (s) {
         setGateOpen(false);
@@ -197,6 +205,7 @@ export function GameShell() {
 
   return (
     <section
+      ref={sectionRef}
       aria-label={GAME_NAME}
       className={
         playing
@@ -306,8 +315,13 @@ export function GameShell() {
       {phase === "intro" && <Intro onPlay={start} best={deviceBest} />}
 
       {phase === "over" && round && tier && (
-        <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-5 py-8">
-          <BlurFade delay={0.05} inView={false}>
+        <div
+          ref={resultsRef}
+          tabIndex={-1}
+          aria-label="Your results"
+          className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-5 py-8 outline-none"
+        >
+          <BlurFade delay={0.05} inView={false} blur="0px">
             <div className="relative overflow-hidden rounded-[2rem] bg-white p-6 text-center shadow-xl ring-1 ring-primary-100">
               <p className="text-7xl" aria-hidden>
                 {tier.emoji}
@@ -332,7 +346,7 @@ export function GameShell() {
             </div>
           </BlurFade>
 
-          <BlurFade delay={0.2} inView={false}>
+          <BlurFade delay={0.2} inView={false} blur="0px">
             <div className="rounded-[2rem] bg-white/90 p-6 shadow-lg ring-1 ring-primary-100">
               {saved ? (
                 <div className="space-y-4">
